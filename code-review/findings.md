@@ -25,6 +25,8 @@ Legend: **V** = verified by running code or a test, **R** = read only (no runtim
 - **Standings tiebreakers** (`packages/utils/src/records/standings.ts`): I suspected float noise in the tiebreak sort but did not confirm it. Not reported.
 - **Test noise** (V): `test/p1p1/api/votep1p1.test.ts` reaches the real `SiteActivityDynamoDao.increment`, so the AWS SDK credential chain runs after Jest tears the environment down ("You are trying to `require` a file after the Jest environment has been torn down", seen in both full runs; the suite still passes). The global mock only covers `src/dynamo/util`.
 
+- **Cleanup > Remove Duplicates** (R, `utils/src/cubeCleanup.ts`, `client/.../CubeCleanupModal.tsx`): it groups by oracle id and has no exemption for basic lands or "any number of copies" cards (Relentless Rats, Persistent Petitioners, ...), and neither the code, the 49 tests nor the modal text mention them. Low risk, because the changes are staged in the change list for review before saving, but a cube that deliberately has several copies sees them all proposed for removal except one. A one-line hint in the modal ("narrow the filter first") or an exemption would do.
+
 ## C. Lint, typecheck, CI
 
 - **oxlint**: 80 warnings, 0 errors. 76 are `react/set-state-in-effect` (client); 4 are `eqeqeq` (`client/.../P1P1BuilderModal.tsx:236,249`, `mlPipelineLambda/src/errors.ts:30`, one in utils). Warnings don't fail CI; a ratchet (`--deny-warnings` after fixing) would keep new ones out.
@@ -69,6 +71,7 @@ Open items: see the ad-telemetry note above. Nothing else exploitable was found 
 - 40k-query seeded fuzz of `makeFilter`: no exceptions, no slow input, no ambiguity outside the mana-cost digit case.
 - Swiss pairings with every pair already played (8 to 16 players): no blow-up.
 - Custom sort filters are cached (`Sort.ts`), so re-parsing per card is avoided.
+- `cubeCleanup.ts` (duplicate / overlap removal): carefully written, edge cases documented in comments (custom cards, vouchers, missing timestamps, stable survivor order) and covered by `test/cards/cubeCleanup.test.ts`.
 - CSV/TXT download route builds its filter with `makeFilter` directly (no wrapper), so it isn't affected by `#5`.
 
 ## I. Not reviewed
